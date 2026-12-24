@@ -121,7 +121,12 @@
             enable = true;
           };
           roc_ls = {
-            enable = false;
+            enable = true;
+            package = pkgs.roc;
+            cmd = [
+              "roc"
+              "experimental-lsp"
+            ];
           };
           ruby_lsp = {
             enable = true;
@@ -242,17 +247,12 @@
             border = _border
           }
 
-          vim.lsp.handlers["textDocument/hover"] = vim.lsp.with(
-            vim.lsp.handlers.hover, {
-              border = _border
-            }
-          )
-
-          vim.lsp.handlers["textDocument/signatureHelp"] = vim.lsp.with(
-            vim.lsp.handlers.signature_help, {
-              border = _border
-            }
-          )
+          for _, name in ipairs({ "hover", "signature_help" }) do
+            local show = vim.lsp.buf[name]
+            vim.lsp.buf[name] = function(opts)
+              return show(vim.tbl_extend("keep", opts or {}, { border = _border }))
+            end
+          end
 
           vim.diagnostic.config({
       			float = { border = "rounded" },

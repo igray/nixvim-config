@@ -35,6 +35,7 @@
           python
           query
           regex
+          roc
           ruby
           rust
           scss
